@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 class AppTheme {
   static const Color primaryColor = Colors.red;
-  static const Color lightBackgroundColor = Color(0xFFF8F8F8);
+  static const Color lightBackgroundColor = Color(0xFFEAF7F0);
 
   static ThemeData get lightTheme {
     final colorScheme = ColorScheme.fromSeed(
