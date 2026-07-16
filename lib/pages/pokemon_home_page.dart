@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:pokemons/models/pokemon.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../services/pokemon_service.dart';
-
-import '../data/pokemon_data.dart';
 import '../widgets/pokemon_card.dart';
+import '../services/favorite_service.dart';
 
 class PokemonHomePage extends StatefulWidget {
   const PokemonHomePage({super.key});
@@ -16,9 +14,10 @@ class PokemonHomePage extends StatefulWidget {
 class _PokemonHomePageState extends State<PokemonHomePage> {
   int selectedIndex = 0;
   String searchQuery = '';
+
   final List<String> favoritePokemonNumbers = [];
-  static const String favoritesKey = 'favorite_pokemon_numbers';
   final PokemonService pokemonService = PokemonService();
+  final FavoriteService favoriteService = FavoriteService();
 
   List<Pokemon> pokemons = [];
   bool isLoading = true;
@@ -32,27 +31,27 @@ class _PokemonHomePageState extends State<PokemonHomePage> {
   }
 
   Future<void> loadPokemons() async {
-  try {
-    debugPrint('Cargando Pokémon...');
+    try {
+      debugPrint('Cargando Pokémon...');
 
-    final result = await pokemonService.getPokemons(limit: 25);
+      final result = await pokemonService.getPokemons(limit: 25);
 
-    debugPrint('Pokémon cargados: ${result.length}');
+      debugPrint('Pokémon cargados: ${result.length}');
 
-    setState(() {
-      pokemons = result;
-      isLoading = false;
-      errorMessage = null;
-    });
-  } catch (error) {
-    debugPrint('Error cargando Pokémon: $error');
+      setState(() {
+        pokemons = result;
+        isLoading = false;
+        errorMessage = null;
+      });
+    } catch (error) {
+      debugPrint('Error cargando Pokémon: $error');
 
-    setState(() {
-      isLoading = false;
-      errorMessage = 'No se pudieron cargar los Pokémon';
-    });
+      setState(() {
+        isLoading = false;
+        errorMessage = 'No se pudieron cargar los Pokémon';
+      });
+    }
   }
-}
 
   Future<void> toggleFavorite(String pokemonNumber) async {
     setState(() {
@@ -63,15 +62,11 @@ class _PokemonHomePageState extends State<PokemonHomePage> {
       }
     });
 
-    final prefs = await SharedPreferences.getInstance();
-
-    await prefs.setStringList(favoritesKey, favoritePokemonNumbers);
+    await favoriteService.saveFavoritePokemonNumbers(favoritePokemonNumbers);
   }
 
   Future<void> loadFavorites() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    final savedFavorites = prefs.getStringList(favoritesKey) ?? [];
+    final savedFavorites = await favoriteService.getFavoritePokemonNumbers();
 
     setState(() {
       favoritePokemonNumbers.clear();
@@ -82,10 +77,17 @@ class _PokemonHomePageState extends State<PokemonHomePage> {
   @override
   Widget build(BuildContext context) {
     final filteredPokemons = pokemons.where((pokemon) {
-      final pokemonName = pokemon.name.toLowerCase();
-      final query = searchQuery.toLowerCase();
+      final query = searchQuery.toLowerCase().trim();
 
-      return pokemonName.contains(query);
+      final name = pokemon.name.toLowerCase();
+      final number = pokemon.number.toLowerCase();
+      final type = pokemon.type.toLowerCase();
+      final ability = pokemon.ability.toLowerCase();
+
+      return name.contains(query) ||
+          number.contains(query) ||
+          type.contains(query) ||
+          ability.contains(query);
     }).toList();
 
     final favoritePokemons = pokemons.where((pokemon) {
