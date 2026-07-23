@@ -31,12 +31,13 @@ class _PokemonHomePageState extends State<PokemonHomePage> {
   }
 
   Future<void> loadPokemons() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+
     try {
-      debugPrint('Cargando Pokémon...');
-
-      final result = await pokemonService.getPokemons(limit: 25);
-
-      debugPrint('Pokémon cargados: ${result.length}');
+      final result = await pokemonService.getPokemons(limit: 150);
 
       setState(() {
         pokemons = result;
@@ -119,14 +120,51 @@ class _PokemonHomePageState extends State<PokemonHomePage> {
           ),
           Expanded(
             child: isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : errorMessage != null
-                ? Center(child: Text(errorMessage!))
-                : filteredPokemons.isEmpty
                 ? const Center(
-                    child: Text(
-                      'No encontramos ese Pokémon',
-                      style: TextStyle(fontSize: 18),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CircularProgressIndicator(),
+                        SizedBox(height: 16),
+                        Text(
+                          'Cargando Pokédex...',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : errorMessage != null
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.wifi_off,
+                            size: 52,
+                            color: Colors.red,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            errorMessage!,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                            onPressed: loadPokemons,
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('Reintentar'),
+                          ),
+                        ],
+                      ),
                     ),
                   )
                 : GridView.builder(

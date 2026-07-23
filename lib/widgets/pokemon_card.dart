@@ -92,11 +92,21 @@ class PokemonCard extends StatelessWidget {
                       color: typeColor,
                     ),
                   ),
-                  IconButton(
-                    onPressed: onFavoriteTap,
-                    icon: Icon(
-                      isFavorite ? Icons.favorite : Icons.favorite_border,
-                      color: isFavorite ? Colors.red : typeColor,
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.black87, width: 1.2),
+                    ),
+                    child: IconButton(
+                      onPressed: onFavoriteTap,
+                      icon: Icon(
+                        isFavorite ? Icons.favorite : Icons.favorite_border,
+                        color: isFavorite ? Colors.red : Colors.black87,
+                      ),
+                      iconSize: 22,
+                      padding: const EdgeInsets.all(6),
+                      constraints: const BoxConstraints(),
                     ),
                   ),
                 ],
